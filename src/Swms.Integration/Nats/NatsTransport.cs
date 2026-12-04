@@ -24,7 +24,8 @@ public sealed class NatsTransport(NatsBus bus) : IBusTransport
 /// <summary>The state bucket with compare-and-set updates.</summary>
 public sealed class NatsStateStore(NatsBus bus) : IStateStore
 {
-    private const int MaxAttempts = 10;
+    // every writer of a key retries until it wins; with n concurrent writers that takes up to n attempts
+    private const int MaxAttempts = 50;
 
     public async Task UpdateAsync(string key, Func<byte[]?, byte[]?> update, CancellationToken cancellationToken)
     {
@@ -43,7 +44,8 @@ public sealed class NatsStateStore(NatsBus bus) : IStateStore
                 return;
             if (attempt >= MaxAttempts || result.Error is not (NatsKVWrongLastRevisionException or NatsKVCreateException))
                 throw result.Error;
-            await Task.Delay(TimeSpan.FromMilliseconds(20 * attempt), cancellationToken);
+            // random wait, so competing writers do not collide again in lockstep
+            await Task.Delay(TimeSpan.FromMilliseconds(Random.Shared.Next(5, 20 + 10 * Math.Min(attempt, 10))), cancellationToken);
         }
     }
 

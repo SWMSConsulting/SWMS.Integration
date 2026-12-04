@@ -22,6 +22,7 @@ public static class IntegrationServiceCollectionExtensions
             .Bind(configuration.GetSection(IntegrationOptions.SectionName))
             .Validate(o => { o.Validate(); return true; });
         services.TryAddSingleton(TimeProvider.System);
+        services.TryAddSingleton(sp => sp.GetRequiredService<IOptions<IntegrationOptions>>().Value);
         services.TryAddSingleton(sp => new IntegrationMessages(sp.GetRequiredService<IOptions<IntegrationOptions>>().Value,
             sp.GetRequiredService<TimeProvider>()));
         if (!runServices)
