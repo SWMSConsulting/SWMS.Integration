@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Swms.Integration.Contracts/Swms.Integration.Contracts.csproj" />
+    <Project Path="src/Swms.Integration/Swms.Integration.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Swms.Integration.Tests/Swms.Integration.Tests.csproj" />
+  </Folder>
+</Solution>

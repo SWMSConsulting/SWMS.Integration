@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Contracts (DTOs, subjects, CloudEvents headers) of the SWMS ERP integration bus. No dependencies, usable by third parties.</Description>
+  </PropertyGroup>
+</Project>

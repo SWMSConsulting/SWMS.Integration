@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Change detection, last-writer-wins merge, outbox publisher and inbox consumer of the SWMS ERP integration bus over NATS JetStream.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Swms.Integration.Contracts\Swms.Integration.Contracts.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="NATS.Net" Version="2.7.2" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks" Version="10.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Swms.Integration.Tests" />
+  </ItemGroup>
+</Project>
