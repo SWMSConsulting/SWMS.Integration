@@ -10,6 +10,9 @@ public sealed class IntegrationMessages(IntegrationOptions options, TimeProvider
 
     public string System => options.System;
 
+    /// <summary>The integration settings (e.g. whether local changes are captured).</summary>
+    public IntegrationOptions Options => options;
+
     public DateTimeOffset Now => time.GetUtcNow();
 
     /// <summary>A master data change (created, changed, deleted, …) or a snapshot.</summary>
