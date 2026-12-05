@@ -13,6 +13,9 @@ public sealed record CustomerV1
     public string? State { get; init; }
     /// <summary>ISO 3166-1 alpha-2, e.g. <c>DE</c>.</summary>
     public string? Country { get; init; }
+    /// <summary>German country name, e.g. <c>Deutschland</c>. Always sent together with <see cref="Country"/>: senders
+    /// may set either one, the library completes the other (the code wins when they contradict).</summary>
+    public string? CountryName { get; init; }
     public string? Email { get; init; }
     public string? Phone { get; init; }
     public string? Website { get; init; }
@@ -39,6 +42,7 @@ public sealed record CustomerV1
         public const string City = "city";
         public const string State = "state";
         public const string Country = "country";
+        public const string CountryName = "countryName";
         public const string Email = "email";
         public const string Phone = "phone";
         public const string Website = "website";

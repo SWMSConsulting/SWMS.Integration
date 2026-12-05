@@ -48,7 +48,8 @@ public static class Matcher
     ];
 
     /// <summary>Fields compared per type; references (a contact's customer) are compared through the match itself.</summary>
-    private static readonly HashSet<string> NotCompared = new(StringComparer.Ordinal) { ContactV1.Fields.CustomerId };
+    // the country name follows from the code (FieldMediator); comparing both would show one difference twice
+    private static readonly HashSet<string> NotCompared = new(StringComparer.Ordinal) { ContactV1.Fields.CustomerId, CustomerV1.Fields.CountryName };
 
     /// <summary>Matches the snapshots of <paramref name="systemA"/> and <paramref name="systemB"/> in
     /// <paramref name="snapshots"/>; <paramref name="preferred"/> (default: B) is the system whose value is proposed

@@ -74,25 +74,28 @@ public static class SyncEngine
 
     private static List<string> ApplyFields<TEntity>(TEntity entity, SyncFieldMap<TEntity> map, EntityChangeV1 change, SyncState state)
     {
+        change = FieldMediator.Complete(change);
         var applied = new List<string>();
+        var taken = new List<(string Name, DateTimeOffset Time)>();
         foreach (var (name, value) in change.Fields)
         {
             var field = map.Find(name);
-            if (field is null)
+            if (field is null && !map.Derives(name))
                 continue; // a field this system does not keep
             var time = change.TimeOf(name);
-            var incomingHash = FieldCodec.Hash(value);
             if (state.Fields.TryGetValue(name, out var stamp) && !stamp.IsOlderThan(time, change.Source))
                 continue; // the local value is newer
-            if (field.Set is not null && FieldCodec.Hash(FieldCodec.FromValue(field.Get(entity))) != incomingHash)
+            if (field?.Set is not null && FieldCodec.Hash(FieldCodec.FromValue(field.Get(entity))) != FieldCodec.Hash(value))
             {
                 field.Set(entity, FieldCodec.Normalize(value));
                 applied.Add(name);
             }
-            // stamp what the entity now holds, so saving it is not seen as a local change
-            var stored = FieldCodec.Hash(FieldCodec.FromValue(field.Get(entity)));
-            state.Fields[name] = new FieldStamp(stored, time, change.Source);
+            taken.Add((name, time));
         }
+        // stamp what the entity now holds (derived fields included), so saving it is not seen as a local change
+        var stored = map.Read(entity);
+        foreach (var (name, time) in taken)
+            state.Fields[name] = new FieldStamp(FieldCodec.Hash(stored.TryGetValue(name, out var v) ? v : FieldCodec.Null), time, change.Source);
         return applied;
     }
 }

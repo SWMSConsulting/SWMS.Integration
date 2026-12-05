@@ -32,6 +32,12 @@ Domänen/Entitäten: `party.customer`, `party.contact`, `catalog.product`, `sale
 - Empfang: `SyncEngine.Apply` übernimmt nur Felder, die das Modul kennt und die neuer sind als der lokale Stand
   (Gleichstand: Quelle ordinal). Gestempelt wird der zurückgelesene Wert, daher kein Echo.
 - Leere Strings und `null` sind gleich, Zahlen ohne nachgestellte Nullen.
+- Mediator (`FieldMediator`): Felder, die dieselbe Tatsache in zwei Formen tragen, gehen immer zusammen auf den Bus.
+  Beim Kunden sind das das Land als ISO-Code (`country`, `DE`) und als deutscher Name (`countryName`, `Deutschland`).
+  - Ein System bildet nur die Form ab, die es speichert: INV `country`, CRM `countryName`.
+  - Die andere Form ergänzt die Bibliothek beim Lesen (`SyncFieldMap` mit Entitätstyp) und beim Empfang
+    (`SyncEngine.Apply`), mit derselben Zeit und Quelle. Drittsysteme dürfen also eine der beiden Formen schicken.
+  - Widersprechen sich beide, gewinnt der Code.
 - Löschen ist ein Tombstone (`deleted`); spätere Änderungen werden ignoriert, nur `restored` holt das Objekt
   zurück. `erased` (DSGVO) überträgt anonymisierte Felder und löscht die Historie im UNS.
 

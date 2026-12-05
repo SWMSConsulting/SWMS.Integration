@@ -56,6 +56,10 @@ public static class Countries
         return value.Length == 2 && value.All(char.IsLetter) ? value.ToUpperInvariant() : value;
     }
 
+    /// <summary>Whether the table knows this ISO code.</summary>
+    public static bool IsKnown(string? code) =>
+        code is not null && Table.Any(e => string.Equals(e.Code, code.Trim(), StringComparison.OrdinalIgnoreCase));
+
     /// <summary>The German name for an ISO code (<c>AT</c> → <c>Österreich</c>); anything else is returned trimmed.</summary>
     public static string? GermanName(string? code)
     {
