@@ -171,3 +171,23 @@ public class MatcherTests
         Assert.Equal("snap.v1.swms.party.customer.*.*", Subjects.SnapshotFilter(EntityType.Customer));
     }
 }
+
+public class CountriesTests
+{
+    [Theory]
+    [InlineData("Deutschland", "DE")]
+    [InlineData(" österreich ", "AT")]
+    [InlineData("Niederlande", "NL")]
+    [InlineData("Germany", "DE")]
+    [InlineData("de", "DE")]
+    [InlineData("USA", "US")]
+    [InlineData("Atlantis", "Atlantis")]
+    [InlineData(null, null)]
+    public void NamesBecomeCodes(string? name, string? code) => Assert.Equal(code, Sync.Countries.ToCode(name));
+
+    [Theory]
+    [InlineData("DE", "Deutschland")]
+    [InlineData("at", "Österreich")]
+    [InlineData("XX", "XX")]
+    public void CodesBecomeGermanNames(string code, string name) => Assert.Equal(name, Sync.Countries.GermanName(code));
+}
