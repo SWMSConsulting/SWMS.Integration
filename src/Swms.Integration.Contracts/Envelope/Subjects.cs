@@ -5,7 +5,7 @@ namespace Swms.Integration.Contracts;
 /// application, so a module can be replaced without its consumers noticing.
 /// <code>
 /// evt.v1.&lt;enterprise&gt;.&lt;domain&gt;.&lt;entity&gt;.&lt;id&gt;.&lt;event&gt;   events            (stream EVENTS)
-/// snap.v1.&lt;enterprise&gt;.&lt;domain&gt;.&lt;entity&gt;.&lt;id&gt;            snapshots         (stream SNAPSHOT)
+/// snap.v1.&lt;enterprise&gt;.&lt;domain&gt;.&lt;entity&gt;.&lt;id&gt;.&lt;system&gt;   snapshots         (stream SNAPSHOT)
 /// dlq.v1.&lt;consumer&gt;                                     dead letters      (stream DLQ)
 /// KV bucket "uns", key v1.&lt;enterprise&gt;.&lt;domain&gt;.&lt;entity&gt;.&lt;id&gt;  current state
 /// </code>
@@ -32,13 +32,18 @@ public static class Subjects
     public static string EventFilter(EntityType type, string eventName = "*", string enterprise = DefaultEnterprise) =>
         $"{EventsPrefix}.{enterprise}.{type.Domain}.{type.Entity}.*.{eventName}";
 
-    /// <summary><c>snap.v1.swms.party.customer.{id}</c></summary>
-    public static string Snapshot(EntityType type, Guid id, string enterprise = DefaultEnterprise) =>
-        $"{SnapshotPrefix}.{enterprise}.{type.Domain}.{type.Entity}.{Id(id)}";
+    /// <summary><c>snap.v1.swms.party.customer.{id}.{system}</c>: the full state of an object as one system holds it.
+    /// The stream keeps the last snapshot per subject, so every system has its own subject: an object linked in two
+    /// systems (same global id) keeps both snapshots.</summary>
+    public static string Snapshot(EntityType type, Guid id, string system, string enterprise = DefaultEnterprise) =>
+        $"{SnapshotPrefix}.{enterprise}.{type.Domain}.{type.Entity}.{Id(id)}.{system}";
 
-    /// <summary>Filter for all snapshots of a type.</summary>
+    /// <summary>Filter for all snapshots of a type (all systems).</summary>
     public static string SnapshotFilter(EntityType type, string enterprise = DefaultEnterprise) =>
-        $"{SnapshotPrefix}.{enterprise}.{type.Domain}.{type.Entity}.*";
+        $"{SnapshotPrefix}.{enterprise}.{type.Domain}.{type.Entity}.*.*";
+
+    /// <summary>Filter for all snapshots of an enterprise.</summary>
+    public static string AllSnapshots(string enterprise = DefaultEnterprise) => $"{SnapshotPrefix}.{enterprise}.>";
 
     /// <summary>Key in the state bucket: <c>v1.swms.party.customer.{id}</c>.</summary>
     public static string StateKey(EntityType type, Guid id, string enterprise = DefaultEnterprise) =>

@@ -14,7 +14,7 @@ der aktuelle Stand aller Geschäftsobjekte liegt im **Unified Namespace** (KV-Bu
 
 ```
 evt.v1.<enterprise>.<domain>.<entity>.<id>.<event>   Ereignisse        Stream EVENTS   (90 Tage, Deduplizierung 2 h)
-snap.v1.<enterprise>.<domain>.<entity>.<id>          Snapshots         Stream SNAPSHOT (Erstabgleich)
+snap.v1.<enterprise>.<domain>.<entity>.<id>.<system> Snapshots        Stream SNAPSHOT (Erstabgleich, letzter je System)
 dlq.v1.<consumer>                                    nicht verarbeitbar Stream DLQ
 KV uns: v1.<enterprise>.<domain>.<entity>.<id>       aktueller Zustand (UnsDocument, History 5)
 ```
@@ -53,6 +53,34 @@ services.AddIntegrationConsumer(new ConsumerDefinition("inv-customers", Subjects
 | `Integration__System` | Name des Moduls auf dem Bus (`crm`, `inv`) |
 | `Integration__Url`, `__Username`, `__Password`, `__CredsFile` | Verbindung |
 | `Integration__Replicas` | Repliken für Streams/KV (lokal 1, Cluster 3) |
+
+## Erstabgleich
+
+1. Beide Systeme laufen mit `Capture=true`, `Apply=false`: Jede Änderung landet im Stream `EVENTS`, übernommen wird
+   noch nichts.
+2. Jedes System veröffentlicht seinen Bestand als Snapshot (OrderTrack/CRM: Startoption `--integration-snapshot`, als
+   Job mit demselben Image). Ein Snapshot legt die Verknüpfung (globale ID = lokale ID) und die Feldstempel an, schickt den
+   vollständigen Stand nach `snap.v1.…` und füllt den Gesamtstand im KV-Bucket `uns`. Werte ohne bekannte Änderungszeit
+   tragen den Zeitstempel 1970 (Unix-Epoche), damit jede echte Änderung sie schlägt.
+3. Probelauf `swms-sync match` (ändert nichts): Er liest die Snapshots beider Systeme und ordnet sie zu.
+   - Kunden: gleiche ID = verknüpft; USt-IdNr. = sicher; Name + PLZ = wahrscheinlich; Name allein bzw.
+     Firmen-E-Mail-Domain + Ort = möglich.
+   - Ansprechpartner innerhalb zugeordneter Kunden: E-Mail = sicher, Vor- und Nachname = wahrscheinlich.
+   - Produkte: Artikelnummer = sicher, Name = wahrscheinlich.
+   - Mehrdeutige Treffer werden nie automatisch zugeordnet.
+
+   Der Bericht `match-report.html` zeigt die Zuordnungen, Feldunterschiede mit vorgeschlagenem Wert (jüngere Änderung,
+   sonst der nicht-leere Wert, sonst das bevorzugte System) und was nur in einem System existiert. `match-report.json`
+   ist die Eingabe für das Anwenden.
+4. Anwenden (folgt): Verknüpfungen auf beiden Seiten angleichen, danach `Apply=true`.
+
+```
+SWMS_NATS_URL=nats://localhost:4222 SWMS_NATS_USER=admin SWMS_NATS_PASSWORD=… \
+  dotnet run --project tools/Swms.Integration.Cli -- match --a crm --b inv --out ./abgleich
+dotnet run --project tools/Swms.Integration.Cli -- status     # Streams, Consumer, KV
+```
+
+Der Bericht enthält Kontaktdaten von Kunden: nicht einchecken, nicht weitergeben.
 
 ## Tests
 

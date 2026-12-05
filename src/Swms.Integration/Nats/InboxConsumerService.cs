@@ -13,7 +13,7 @@ namespace Swms.Integration.Nats;
 /// <summary>Runs the registered durable consumers while the integration is enabled and <see cref="IntegrationOptions.Apply"/> is on.</summary>
 public sealed class InboxConsumerService(
     NatsBus bus, IServiceScopeFactory scopes, InboxProcessor processor, IEnumerable<ConsumerDefinition> consumers,
-    IOptions<IntegrationOptions> options, ILogger<InboxConsumerService> logger) : BackgroundService
+    IHostApplicationLifetime lifetime, IOptions<IntegrationOptions> options, ILogger<InboxConsumerService> logger) : BackgroundService
 {
     protected override Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -28,6 +28,14 @@ public sealed class InboxConsumerService(
 
     private async Task RunAsync(ConsumerDefinition definition, CancellationToken stoppingToken)
     {
+        try
+        {
+            await HostStart.WaitAsync(lifetime, stoppingToken); // the handlers use the application's object spaces
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
         while (!stoppingToken.IsCancellationRequested)
         {
             try

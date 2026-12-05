@@ -103,16 +103,17 @@ public class MessagingTests
     }
 
     [Fact]
-    public void SnapshotsGoToTheSnapshotStreamWithoutState()
+    public void SnapshotsGoToTheSnapshotStreamOfTheirSystemAndSeedTheState()
     {
         var messages = new IntegrationMessages(Options);
         var state = new SyncState { GlobalId = Guid.NewGuid() };
 
         var snapshot = messages.Change(messages.FullState(EntityType.Product, new Product { Name = "X" }, Map, state, EventNames.Snapshot));
 
-        Assert.Equal(Subjects.Snapshot(EntityType.Product, state.GlobalId), snapshot.Subject);
-        Assert.Equal(StateMode.None, snapshot.StateMode);
-        Assert.Null(snapshot.StateKey);
+        Assert.Equal($"snap.v1.swms.catalog.product.{state.GlobalId:N}.crm", snapshot.Subject);
+        Assert.Equal(Subjects.Snapshot(EntityType.Product, state.GlobalId, "crm"), snapshot.Subject);
+        Assert.Equal(StateMode.Merge, snapshot.StateMode);
+        Assert.Equal(Subjects.StateKey(EntityType.Product, state.GlobalId), snapshot.StateKey);
     }
 
     [Fact]

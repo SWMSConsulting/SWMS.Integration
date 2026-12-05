@@ -15,16 +15,16 @@ public sealed class IntegrationMessages(IntegrationOptions options, TimeProvider
 
     public DateTimeOffset Now => time.GetUtcNow();
 
-    /// <summary>A master data change (created, changed, deleted, …) or a snapshot.</summary>
+    /// <summary>A master data change (created, changed, deleted, …) or a snapshot. Both are merged into the state
+    /// bucket: a snapshot seeds the current state, so a later patch of an object a receiver does not know yet can be
+    /// completed from there.</summary>
     public OutboxMessageData Change(EntityChangeV1 change, string? correlationId = null)
     {
         var type = change.Type;
-        var snapshot = change.Kind == EventNames.Snapshot;
-        var subject = snapshot
-            ? Subjects.Snapshot(type, change.Id, options.Enterprise)
+        var subject = change.Kind == EventNames.Snapshot
+            ? Subjects.Snapshot(type, change.Id, change.Source, options.Enterprise)
             : Subjects.Event(type, change.Id, change.Kind, options.Enterprise);
-        return Build(type, change.Id, change.Kind, subject, IntegrationJson.Serialize(change), correlationId,
-            snapshot ? StateMode.None : StateMode.Merge);
+        return Build(type, change.Id, change.Kind, subject, IntegrationJson.Serialize(change), correlationId, StateMode.Merge);
     }
 
     /// <summary>The changed fields of a local entity as a change message, or null when nothing changed.</summary>

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>swms-sync</AssemblyName>
+    <Description>Command line tool of the SWMS integration bus: dry run of the initial reconciliation (match) and bus status.</Description>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Swms.Integration\Swms.Integration.csproj" />
+  </ItemGroup>
+</Project>

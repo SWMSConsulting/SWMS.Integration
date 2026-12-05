@@ -6,4 +6,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/Swms.Integration.Tests/Swms.Integration.Tests.csproj" />
   </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Swms.Integration.Cli/Swms.Integration.Cli.csproj" />
+  </Folder>
 </Solution>

@@ -40,7 +40,7 @@ public class ContractTests
 
         Assert.Equal("v1.swms.catalog.product.0193b0a41f4e7c2a9d552f6a1b3c4d5e", Subjects.StateKey(EntityType.Product, id));
         Assert.Equal("evt.v1.swms.sales.quotation.*.accepted", Subjects.EventFilter(EntityType.Quotation, EventNames.Accepted));
-        Assert.Equal("snap.v1.swms.party.contact.*", Subjects.SnapshotFilter(EntityType.Contact));
+        Assert.Equal("snap.v1.swms.party.contact.*.*", Subjects.SnapshotFilter(EntityType.Contact));
         Assert.Equal("swms.party.customer.changed.v1", Headers.TypeValue(EntityType.Customer, EventNames.Changed));
         Assert.Equal("crm", Headers.SystemFromSource(Headers.SourceValue("crm")));
     }
