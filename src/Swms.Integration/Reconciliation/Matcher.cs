@@ -7,8 +7,8 @@ namespace Swms.Integration.Reconciliation;
 /// Matches the snapshots of two systems (dry run of the initial reconciliation, changes nothing). Rules, in order;
 /// a rule matches only when the key is unique on both sides, otherwise the record is listed as ambiguous:
 /// <list type="bullet">
-/// <item>Customers: same global id (already linked); same VAT ID (sure); same normalized name and postal code
-/// (likely); same normalized name, or same company e-mail domain and city (possible).</item>
+/// <item>Customers: same global id (already linked); same VAT ID (sure); same normalized name and postal code, or
+/// name and city (likely); same normalized name, or same company e-mail domain and city (possible).</item>
 /// <item>Contacts, within matched customers: same id; same e-mail address (sure); same first and last name (likely).
 /// Contacts of customers without a match go with their customer.</item>
 /// <item>Products: same id; same article number (sure); same normalized name (likely).</item>
@@ -24,6 +24,9 @@ public static class Matcher
         new("Name + PLZ", MatchQuality.Likely, e =>
             Normalize.CompanyName(e.Text(CustomerV1.Fields.Name)) is { } name && Normalize.PostalCode(e.Text(CustomerV1.Fields.PostalCode)) is { } zip
                 ? $"{name}|{zip}" : null),
+        new("Name + Ort", MatchQuality.Likely, e =>
+            Normalize.CompanyName(e.Text(CustomerV1.Fields.Name)) is { } name && Normalize.Name(e.Text(CustomerV1.Fields.City)) is { } city
+                ? $"{name}|{city}" : null),
         new("Name", MatchQuality.Possible, e => Normalize.CompanyName(e.Text(CustomerV1.Fields.Name))),
         new("E-Mail-Domain + Ort", MatchQuality.Possible, e =>
             Normalize.CompanyDomain(e.Text(CustomerV1.Fields.Email)) is { } domain && Normalize.Name(e.Text(CustomerV1.Fields.City)) is { } city

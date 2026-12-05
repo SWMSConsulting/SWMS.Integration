@@ -56,6 +56,15 @@ public class MatcherTests
     }
 
     [Fact]
+    public void NameAndCityIsLikelyWhenThePostalCodeIsMissing()
+    {
+        var pair = Assert.Single(Matcher.Match([Customer("crm", "Hafen GmbH", postalCode: "97070", city: "Würzburg"),
+            Customer("inv", "Hafen GmbH", city: "wuerzburg")], "crm", "inv").Pairs);
+        Assert.Equal(MatchQuality.Likely, pair.Quality);
+        Assert.Equal("Name + Ort", pair.Rule);
+    }
+
+    [Fact]
     public void SameIdMeansAlreadyLinked()
     {
         var id = Guid.NewGuid();

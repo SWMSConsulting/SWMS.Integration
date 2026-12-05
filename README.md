@@ -63,7 +63,7 @@ services.AddIntegrationConsumer(new ConsumerDefinition("inv-customers", Subjects
    vollständigen Stand nach `snap.v1.…` und füllt den Gesamtstand im KV-Bucket `uns`. Werte ohne bekannte Änderungszeit
    tragen den Zeitstempel 1970 (Unix-Epoche), damit jede echte Änderung sie schlägt.
 3. Probelauf `swms-sync match` (ändert nichts): Er liest die Snapshots beider Systeme und ordnet sie zu.
-   - Kunden: gleiche ID = verknüpft; USt-IdNr. = sicher; Name + PLZ = wahrscheinlich; Name allein bzw.
+   - Kunden: gleiche ID = verknüpft; USt-IdNr. = sicher; Name + PLZ oder Name + Ort = wahrscheinlich; Name allein bzw.
      Firmen-E-Mail-Domain + Ort = möglich.
    - Ansprechpartner innerhalb zugeordneter Kunden: E-Mail = sicher, Vor- und Nachname = wahrscheinlich.
    - Produkte: Artikelnummer = sicher, Name = wahrscheinlich.
